@@ -6,6 +6,7 @@
 #include <iostream>
 #include <sstream>
 #include <functional>
+#include <algorithm>
 using namespace std;
 
 #ifndef __PARAMS_INPUT_MNEMOS__

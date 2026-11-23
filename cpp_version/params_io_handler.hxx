@@ -7,6 +7,7 @@
 #include <set>
 #include <optional>
 #include <filesystem>
+#include <algorithm>
 // #include <execution>
 
 #ifndef __PARAMS_IO_HANDLER__
