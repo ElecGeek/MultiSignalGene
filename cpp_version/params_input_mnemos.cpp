@@ -11,6 +11,7 @@ mnemo_event::mnemo_event()
   value_left.reserve(15);
   value_right.reserve(15);
   value_unit.reserve(15);
+  comment.reserve(60);
 }
 mnemo_event::mnemo_event(const string&TS_left,const string&TS_right,const string&TS_unit,
 						 const string&channel,
@@ -104,6 +105,7 @@ bool mnemos_bytes_stream::get_event(istream&i_stm)
 			  line_state = ls_wait_eol_comment;
 			  break;
 			case ls_wait_eol_comment:
+			  comment += val_read;
 			  break;
 			}
 		  
@@ -154,6 +156,7 @@ bool mnemos_bytes_stream::get_event(istream&i_stm)
 			  line_state = ls_wait_eol_comment;
 			  break;
 			case ls_wait_eol_comment:
+			  comment += val_read;
 			  break;
 			}
 	    }
@@ -206,6 +209,7 @@ bool mnemos_bytes_stream::get_event(istream&i_stm)
 			  line_state = ls_wait_eol_comment;
 			  break;
 			case ls_wait_eol_comment:
+			  comment += val_read;
 			  break;
 			case ls_in_crlf:
 			  line_state = ls_in_ts_right;
@@ -240,17 +244,23 @@ bool mnemos_bytes_stream::get_event(istream&i_stm)
 			  crlf_first_used = val_read;
 			  track_line += 1;
 			  break;
+			case ls_wait_eol_comment:
+			  // In case there is no command at all, put 0 in the timestamp and a nop
+			  //   to run the action
+			  if ( TS_left.empty() )
+				{
+				  TS_left = '0';
+				  channel = "15";
+				  mnemo = "nn";
+				  value_left = "1";
+				}
 			case ls_in_val_left:
 			case ls_in_val_right:
-			case ls_in_val_unit:
-			  action_line = shoot_line;
+			case ls_in_val_unit:;
 			case ls_spctab_val:
 			  crlf_first_used = val_read;
 			  track_line += 1;
-			  break;
-			case ls_wait_eol_comment:
-			  crlf_first_used = val_read;
-			  track_line += 1;
+			  action_line = shoot_line;
 			  break;
 			case ls_in_crlf:
 			  if ( crlf_first_used == val_read )
@@ -284,16 +294,17 @@ bool mnemos_bytes_stream::get_event(istream&i_stm)
 			  break;
 			case ls_in_val_left:
 			  line_state = ls_spctab_val;
-			  action_line = shoot_line;
+			  //			  action_line = shoot_line;
 			  break;
 			case ls_in_val_right:
 			case ls_in_val_unit:
 			  line_state = ls_spctab_val;
-			  action_line = shoot_line;
+			  //			  action_line = shoot_line;
 			  break;
 			case ls_spctab_val:
 			  break;
 			case ls_wait_eol_comment:
+			  comment += val_read;
 			  break;
 			case ls_start:
 			case ls_in_crlf:
@@ -324,6 +335,8 @@ bool mnemos_bytes_stream::get_event(istream&i_stm)
 	      // Otherwise the line is discarded
 	      if ( line_state != ls_wait_eol_comment )
 			info_out_str << "Line " << track_line << ": exotic characters ( " << val_read << " ) allowed only in comments" << endl;
+		  else
+			comment += val_read;
 	    }
 	  switch ( action_line )
 	    {
@@ -340,6 +353,8 @@ bool mnemos_bytes_stream::get_event(istream&i_stm)
 		  value_left.clear();
 		  value_right.clear();
 		  value_unit.clear();
+		  comment.clear();
+		  comment.reserve( 60 );
 		  break;
 		case idle_line:
 		  break;
@@ -738,62 +753,65 @@ input_params_mnemos_2_action::input_params_mnemos_2_action( ostream&out_info_str
   ipm2a_clearing( clearing ),
   ipm2a_status( status ),
   mrf({
-	  {"of",[&](unsigned long&value,signals_param_action::action_list&act)->string{
+	  {"of",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
 		  act=signals_param_action::base_freq;
 		  return FreqDelay_strings_2_val(value,true,4);}},
-	  {"os",[&](unsigned long&value,signals_param_action::action_list&act)->string{
+	  {"os",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
 		  act=signals_param_action::main_ampl_slewrate;
 		  return FreqDelay_strings_2_val(value,false,-1);}},
-	  {"oa",[&](unsigned long&value,signals_param_action::action_list&act)->string{
+	  {"oa",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
 		  act=signals_param_action::main_ampl_val;
 		  return Depth_strings_2_val( value );}},
-	  {"aa",[&](unsigned long&value,signals_param_action::action_list&act)->string{
+	  {"aa",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
 		  act=signals_param_action::ampl_modul_depth;
 		  return Depth_strings_2_val( value );}},
-	  {"ba",[&](unsigned long&value,signals_param_action::action_list&act)->string{
+	  {"ba",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
 		  act=signals_param_action::pulse_depth;
 		  return Depth_strings_2_val( value );}},
-	  {"bm",[&](unsigned long&value,signals_param_action::action_list&act)->string{
+	  {"bm",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
 		  act=signals_param_action::pulse_modul_mode;
 		  return Mode_strings_2_val( value );}},
-	  {"am",[&](unsigned long&value,signals_param_action::action_list&act)->string{
+	  {"am",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
 		  act=signals_param_action::ampl_modul_modul_mode;
 		  return Mode_strings_2_val( value );}},
-	  {"op",[&](unsigned long&value,signals_param_action::action_list&act)->string{
+	  {"op",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
 		  act=signals_param_action::base_phase_shift;
 		  return Angle_strings_2_val(value);}},
-	  {"bp",[&](unsigned long&value,signals_param_action::action_list&act)->string{
+	  {"bp",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
 		  act=signals_param_action::pulse_phase_shift;
 		  return Angle_strings_2_val(value);}},
-	  {"ap",[&](unsigned long&value,signals_param_action::action_list&act)->string{
+	  {"ap",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
 		  act=signals_param_action::ampl_modul_phase_shift;
 		  return Angle_strings_2_val(value);}},
-	  {"oo",[&](unsigned long&value,signals_param_action::action_list&act)->string{
+	  {"oo",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
 		  act=signals_param_action::base_phase_set;
 		  return Angle_strings_2_val(value);}},
-	  {"bo",[&](unsigned long&value,signals_param_action::action_list&act)->string{
+	  {"bo",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
 		  act=signals_param_action::pulse_phase_set;
 		  return Angle_strings_2_val(value);}},
-	  {"ao",[&](unsigned long&value,signals_param_action::action_list&act)->string{
+	  {"ao",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
 		  act=signals_param_action::ampl_modul_phase_set;
 		  return Angle_strings_2_val(value);}},
-	  {"nn",[&](unsigned long&value,signals_param_action::action_list&act)->string{
+	  {"nn",[&](unsigned long&value,string&comment,signals_param_action::action_list&act)->string{
 		  act=signals_param_action::nop;
-		  return Mode_strings_2_val( value, numeric_limits<unsigned long>::max() );}},
-	  {"fr",[&](unsigned long&value,signals_param_action::action_list&act)->string{
+		  string ms2v_ret = Mode_strings_2_val( value, numeric_limits<unsigned long>::max() );
+		  if ( value != 0 ) comment = string( this->the_event.comment );
+		  return ms2v_ret;}},
+	  {"fr",[&](unsigned long&value,string&comment,signals_param_action::action_list&act)->string{
 		  // Random base frequency modulation. For now, it is treated as a nop
 		  act=signals_param_action::nop;
+		  comment = "Sorry not yet implemented";
 		  return Mode_strings_2_val( value, numeric_limits<unsigned long>::max() );}},
-	  {"af",[&](unsigned long&value,signals_param_action::action_list&act)->string{
+	  {"af",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
 		  act=signals_param_action::ampl_modul_freq;
 		  return FreqDelay_strings_2_val(value,true,0);}},
-	  {"bf",[&](unsigned long&value,signals_param_action::action_list&act)->string{
+	  {"bf",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
 		  act=signals_param_action::pulse_freq;
 		  return FreqDelay_strings_2_val(value,true,2);}},
-	  {"bh",[&](unsigned long&value,signals_param_action::action_list&act)->string{
+	  {"bh",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
 		  act=signals_param_action::pulse_high_hold;
 		  return FreqDelay_strings_2_val(value,false,-2);}},
-	  {"bi",[&](unsigned long&value,signals_param_action::action_list&act)->string{
+	  {"bi",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
 		  act=signals_param_action::pulse_low_hold;
 		  return FreqDelay_strings_2_val(value,false,-2);}}
 	}),
@@ -823,7 +841,8 @@ void input_params_mnemos_2_action::mnemos_2_action_run(vector<signals_param_acti
 	{
 	  unsigned long value;
 	  signals_param_action::action_list act;
-	  return_err_str = mnemos_read_funcs_iter->second( value, act );
+	  string comment;
+	  return_err_str = mnemos_read_funcs_iter->second( value, comment, act );
 	  if ( return_err_str.empty() )
 		{
 		  unsigned short val_s;
@@ -838,6 +857,8 @@ void input_params_mnemos_2_action::mnemos_2_action_run(vector<signals_param_acti
 			  value = 65535;
 			}
 		  action.value = value;
+
+		  action.comment = comment;
 
 		  actions.push_back( action );
 		}
@@ -971,6 +992,7 @@ void input_params_mnemos_file::import_next_event(vector<signals_param_action>&ac
   value_left.clear();
   value_right.clear();
   value_unit.clear();
+  comment.clear();
 
   if ( info_out_str_stream.str().empty() == false )
 	{

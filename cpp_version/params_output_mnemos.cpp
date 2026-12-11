@@ -121,7 +121,10 @@ void output_params_mnemos::export_next_event(const unsigned long&absolute_TS,
 	  out_line << "%" << endl;
 	  break;
 	case signals_param_action::nop:
-	  out_line << "NN 0  %no operation" << endl;
+	  if ( action.comment.empty() )
+		out_line << "NN 0 " << endl;
+	  else
+		out_line << "NN 1 ; " << action.comment << endl;
 	  break;
 	default:
 	  out_line << endl;

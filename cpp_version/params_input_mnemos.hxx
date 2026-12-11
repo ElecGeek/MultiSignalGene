@@ -29,6 +29,7 @@ struct mnemo_event {
   string value_left;
   string value_right;
   string value_unit;
+  string comment;
   mnemo_event();
   mnemo_event( const string&, const string&, const string&,
 			   const string&channel,
@@ -44,7 +45,8 @@ class mnemos_bytes_stream : public mnemo_event, public input_event {
 	ls_in_channel=6, ls_spctab_channel=7,
 	ls_in_mnemo=8, ls_spctab_mnemo=9,
 	ls_in_val_left=10, ls_in_val_right=11, ls_in_val_unit=12, ls_spctab_val=13,
-	ls_in_crlf=14 } line_state;
+	ls_in_crlf=14
+ } line_state;
 public:
   ostream&info_out_str;
 private:
@@ -146,7 +148,7 @@ private:
   input_event::status_t&ipm2a_status;
   const multimap< short, string >mnemos_list;
   // Not that readable, but it avoid excessive indentation in the constructor
-  const map< string, function< string(unsigned long&,signals_param_action::action_list&)> >mrf;
+  const map< string, function< string(unsigned long&,string&,signals_param_action::action_list&)> >mrf;
   //constexpr unsigned long long str2ll(const char*str, int h = 0)
   //{
   //	if ( str[h] == 0 )

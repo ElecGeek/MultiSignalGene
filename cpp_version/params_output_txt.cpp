@@ -136,7 +136,10 @@ void output_params_txt::export_next_event(const unsigned long&absolute_TS,
 		  out_line << "Sets the user_volume " << hex << action.value << ", dec: " << dec << action.value << endl;
 		  break;
 		case signals_param_action::nop:
-		  out_line << "No operation, additional information: " << dec << action.value << endl;
+		  if ( action.comment.empty() )
+			out_line << "No operation, no additional information" << endl;
+		  else
+			out_line << "No operation: " << dec << action.comment << endl;
 		  break;
 		default:
 		  out_line << endl;
