@@ -4,7 +4,7 @@ This is the documentation of the commands.
 Please note the frequency modulation is or is not available, depending which the branch has been fetch
 
 ************************
-THIS IS AN EARLY VERSION
+THIS IS AN ALPHA VERSION
 ************************
 
 
@@ -26,8 +26,8 @@ Some nicknames are used:
 
 
 
-OF Base frequency
------------------
+OF Base frequency <frequency(default) or period>
+------------------------------------------------
 midi= 0000 0eee   0mmmmmmm				c=1				midi note: C00 to G00
 
 This is the base frequency of all the output waveforms except the continuous. The sampling rate should be at least 48KHz (or the software quits).
@@ -40,8 +40,8 @@ The step is not constant. At the highest frequency it is 23.44Hz. At the lowest 
 
 
 
-OS Main amplitude slew-rate
----------------------------
+OS Main amplitude slew-rate <delay(default) or 1/delay>
+-------------------------------------------------------
 midi= 0000 1eee   0mmmmmmm				c=0				midi note: G#00 to D#0
 
 This controls the speed of every main amplitude change, see below.
@@ -62,8 +62,8 @@ It is slightly fast. Today, it is hard-coded.
 
 
 
-OA Main amplitude
---------------
+OA Main amplitude <value(default) or percent>
+---------------------------------------------
 midi= 0001 000e   0mmmmmmm				c=0					midi note: E0 or F0
 
 Set the main amplitude from 0% to 100%.
@@ -79,19 +79,46 @@ The step is about 0.79% or 0.395%, regardless the value.
 
 
 
-NN No operation
----------------
-midi= 0001 0010   00vvvvvv				c=N.A.			midi note: A#0
+NN No operation <0 to 31>
+-------------------------
+midi= 0001 0010   000vvvvv				c=N.A.			midi note: A#0
+
+  vvvvv=00000 The comment is not displayed in the text output channel.
+  vvvvv not 00000 The comment is displayed in the text output channel.
+In all cases, the numerical parameter value is displayed in the text output channel.
 
 This does not do anything. The value is not treated in the software but it is passed to the commands outputs.
 The purposes are:
 * Reserve some room for a manual edition of a binary file.
-* Make a kind of TTL or step display, especially with the -N 0 option of the output command
+* Make a kind of TTL or step display.
+  The command line -N 0 option of the text output channel displays only this command.
 
 
 
-FR Random frequency modulation of the base
-------------------------------------------
+AC, BC, OC Polarity of the frequencies <0 or 1>
+-----------------------------------------------
+midi= 0001 0010   0010 0xxy				c=N.A.			midi note: A#0 
+ xx=00 for the frequency modulation TODO
+ xx=01 for the base signal OC
+ xx=10 for the pulse modulation BC
+ xx=11 for the amplitude modulation AC
+ y=1 set the opposite
+ y=0 reset the opposite
+The output is the opposite of the .
+It looks equivalent for the sinusoid. But it is not if the signal does not have some symmetries. It is true for the pulse modulation and its up and down hold time.
+
+
+
+Reserved <void but compulsory>
+------------------------------
+midi= 0001 0010   0010 1000				c=N.A.			midi note: A#0 
+to
+midi= 0001 0010   00111110				c=N.A.			midi note: A#0 
+
+
+
+FR Random frequency modulation of the base <today void but compulsory>
+----------------------------------------------------------------------
 midi= 0001 0010   01vvvvvv				c=N.A.			midi note: A#0
 
 vvvvvv should be different form $111110 and from $111111
@@ -99,8 +126,8 @@ This is a reservation of the code, it is not yet implemented.
 
 
 
-Abort
------
+Abort <void but compulsory>
+---------------------------
 midi= 0001 0010   01111111				c=N.A.			midi note: A#0 
 
 This input commands channel is discarded. If all of them are discarded or have reach an end of stream, the program quits.
@@ -109,8 +136,8 @@ The value is the time before leave (not yet implemented).
 
 
  
-FA, AA, BA Modulation depth
----------------------------------
+FA, AA, BA Modulation depth <percent>
+-------------------------------------
 midi= 0001 0xxx   0vvvvvvv				c=N.A.		
   xxx=011 for the frequency modulation						midi note: A#0
   xxx=100 for the amplitude modulation						midi note: G#0
@@ -123,8 +150,8 @@ If the modulation depth is 100%, the output of the modulator is between 0 and th
 
 
 
-BM, AM Modulation mode
-----------------------
+BM, AM Modulation mode <0 to 2>
+-------------------------------
 midi= 0001 0110   0000 0xvv				c=N.A.			midi note: A#0
 xx=0 for the pulse modulation BM
 xx=1 for the amplitude modulation AM
@@ -140,8 +167,8 @@ If it is 0, the modulation reduces its input according with the modulation depth
 
 
 
-FP, OP, BP, AP Relative phase shift
---------------------------------
+FP, OP, BP, AP Relative phase shift <0 to 15 for 0 to 15.PI/8>
+--------------------------------------------------------------
 midi= 0001 0110   00xx vvvv				c=N.A.			midi note: A#0 
  xx=00 for the frequency modulation
  xx=01 for the base signal OP
@@ -153,8 +180,8 @@ This should be used with caution as it breaks the assumption of this project to 
 
 
 
-FO, OO, BO, AO Absolute phase set
------------------------------
+FO, OO, BO, AO Absolute phase set <0 to 15 for 0 to 15.PI/8>
+------------------------------------------------------------
 midi= 0001 0110   01xx vvvv				c=N.A.			midi note: A#0 
 xx=00 for the frequency modulation
 xx=01 for the base signal OP
@@ -166,8 +193,8 @@ This should be used with caution as it breaks the assumption of this project to 
 
 
 
-FF frequency modulation
------------------------
+FF frequency modulation <TODO>
+------------------------------
 midi= 0001 0111   0vvvvvvv				c=N.A.			midi note: B0
 
 Sets the frequency modulation frequency. It works (and is independent) with all the possible sampling rates.
@@ -179,9 +206,8 @@ The step is TODO
 
 
 
-
-AF Amplitude modulation frequency
----------------------------------
+AF Amplitude modulation frequency <frequency(default) or period>
+----------------------------------------------------------------
 midi= 0001 1eee   0mmmmmmm				c=0				midi note: C1 to  G1
 
 Sets the amplitude modulation frequency. It works (and is independent) with all the possible sampling rates.
@@ -193,8 +219,8 @@ The step is not constant. At the highest frequency it is 1.465Hz. At the lowest 
 
 
 
-BF Pulse modulation frequency
------------------------------
+BF Pulse modulation frequency <frequency(default) or period>
+------------------------------------------------------------
 midi= 0010 00ee   0mmmmmmm				c=0				midi note: G#1 to  B1
 
 Sets the pulse modulation frequency. It works (and is independent) with all the possible sampling rates.
@@ -205,8 +231,9 @@ The minimum frequency is ee=0 and mmmmmmm=1, 0.01144Hz
 The step is not constant. At the highest frequency it is 1.465Hz. At the lowest frequency, it is.
 
 
-BH, BI pulse modulation high or low hold time
----------------------------------------------
+
+BH, BI pulse modulation high or low hold time <delay>
+-----------------------------------------------------
 midi= 0010 xxee  0mmmmmmm				c=6
 xx=01 for the high hold									midi note: C2 to D#2
 xx=10 for the low hold									midi note: E2 to  B2
@@ -215,6 +242,7 @@ The pulse modulation has a capability to holds at PI/2 and 3.PI/2 for a certain 
 
 TODO calculation formula.
 TODO minimum and maximums.
+
 
 
 Reserved

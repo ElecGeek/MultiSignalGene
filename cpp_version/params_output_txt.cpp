@@ -132,6 +132,15 @@ void output_params_txt::export_next_event(const unsigned long&absolute_TS,
 		case signals_param_action::pulse_modul_mode:
 		  out_line << "Set the modulation mode of the pulse " << dec << action.value << " 0=normal 1=abs 2=-abs" << endl;
 		  break;
+		case signals_param_action::base_polar:
+		  out_line << "Set polarity of the base frequency " << dec << action.value << " 0=normal 1=opposite" << endl;
+		  break;
+		case signals_param_action::pulse_modul_polar:
+		  out_line << "Set polarity of the pulse modulation " << dec << action.value << " 0=normal 1=opposite" << endl;
+		  break;
+		case signals_param_action::ampl_modul_polar:
+		  out_line << "Set polarity of the amplitude modulation " << dec << action.value << " 0=normal 1=opposite" << endl;
+		  break;
 		case signals_param_action::user_volume:
 		  out_line << "Sets the user_volume " << hex << action.value << ", dec: " << dec << action.value << endl;
 		  break;

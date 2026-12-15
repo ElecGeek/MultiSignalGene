@@ -1,15 +1,17 @@
 This project generates independent multi channels audio signals from commands.
 
-There was 2 projects: a software version and an hardware version. Today, only the software is active.
+There was 2 projects: a software version and an hardware version. The hardware version is dead.
 
 The main goal of this project is to change the parameters on the fly. That means, without any drops. If a frequency and an amplitude change, the sinusoid is faster/slower and higher/lower from the current point.
 All the parameters can be changed by commands, unless otherwise. In such case, the compile time or start-up is specified.
+
+The legacy part remains until it is difficult to maintain. New features similar to legacy feature are written in the same style.
 
 It is a mixture of object oriented and C style complex states machines.
 
 It started long time ago with a couple of pages and the C++03 (GCC-4).
 It was improved and made multi plate-forms with the C++11.
-It is currently going future with the C++17, or C++23 in a close future.
+It is currently going future with the C++20, or C++23 in a close future.
 Each time, the legacy remains as it unless there are bugs to fix or a good reason.
 
 

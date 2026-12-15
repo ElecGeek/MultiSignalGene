@@ -792,10 +792,20 @@ input_params_mnemos_2_action::input_params_mnemos_2_action( ostream&out_info_str
 	  {"ao",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
 		  act=signals_param_action::ampl_modul_phase_set;
 		  return Angle_strings_2_val(value);}},
+	  {"oc",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
+		  act=signals_param_action::base_polar;
+		  return Mode_strings_2_val(value);}},
+	  {"ac",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
+		  act=signals_param_action::ampl_modul_polar;
+		  return Mode_strings_2_val(value);}},
+	  {"bc",[&](unsigned long&value,string&,signals_param_action::action_list&act)->string{
+		  act=signals_param_action::pulse_modul_polar;
+		  return Mode_strings_2_val(value);}},
 	  {"nn",[&](unsigned long&value,string&comment,signals_param_action::action_list&act)->string{
 		  act=signals_param_action::nop;
 		  string ms2v_ret = Mode_strings_2_val( value, numeric_limits<unsigned long>::max() );
 		  if ( value != 0 ) comment = string( this->the_event.comment );
+		  if ( value > 31 ) value = 31;
 		  return ms2v_ret;}},
 	  {"fr",[&](unsigned long&value,string&comment,signals_param_action::action_list&act)->string{
 		  // Random base frequency modulation. For now, it is treated as a nop

@@ -116,6 +116,18 @@ void output_params_mnemos::export_next_event(const unsigned long&absolute_TS,
 	  out_line << "BM " << dec << action.value;
 	  out_line << "\t% pulse modulation mode" << endl;
 	  break;
+	case signals_param_action::base_polar:
+	  out_line << "OC " << dec << action.value;
+	  out_line << "\t% base frequency polarity" << endl;
+	  break;
+	case signals_param_action::ampl_modul_polar:
+	  out_line << "AC " << dec << action.value;
+	  out_line << "\t% amplitude modulation polarity" << endl;
+	  break;
+	case signals_param_action::pulse_modul_polar:
+	  out_line << "BC " << dec << action.value;
+	  out_line << "\t% pulse modulation polarity" << endl;
+	  break;
 	case signals_param_action::user_volume:
 	  out_line << "Sets the user_volume " << ( action.value * 100 )/255;
 	  out_line << "%" << endl;

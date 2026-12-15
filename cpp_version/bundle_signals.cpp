@@ -88,6 +88,9 @@ void signal_channel::exec_next_event( const vector<signals_param_action>&spa )
  		case signals_param_action::base_phase_set:
 		  frequency.set_phase( (unsigned char)it.value );
 		  break;
+ 		case signals_param_action::base_polar:
+		  // nop for now
+		  break;
 		case signals_param_action::main_ampl_val:
 		  amplitude.set_amplitude( (unsigned char)it.value);
 		  break;
@@ -109,6 +112,9 @@ void signal_channel::exec_next_event( const vector<signals_param_action>&spa )
 		case signals_param_action::ampl_modul_modul_mode:
 		  ampl_modul.modul_mode( (unsigned char)it.value );
 		  break;
+ 		case signals_param_action::ampl_modul_polar:
+		  // nop for now
+		  break;
 		case signals_param_action::pulse_freq:
 		  pulse_modul.frequency.set_frequency( (unsigned short)it.value );
 		  break;
@@ -129,6 +135,9 @@ void signal_channel::exec_next_event( const vector<signals_param_action>&spa )
 		  break;
 		case signals_param_action::pulse_modul_mode:
 		  pulse_modul.modul_mode( (unsigned char)it.value );
+		  break;
+ 		case signals_param_action::pulse_modul_polar:
+		  // nop for now
 		  break;
 
 		}

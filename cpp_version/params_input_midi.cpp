@@ -206,17 +206,35 @@ void input_params_midi_2_action::midi_2_action_run(vector<signals_param_action>&
 			  action.value = long_value;
 			  break;
 			case 0x02:
-			  if ( action.value == 0x7f )
+			  switch ( action.value & 0x7f )
 				{
+				  // not yet, frequency modulation
+				case 0x20: case 0x21: action.action = signals_param_action::nop; action.value = 0; break;
+				case 0x22: action.action = signals_param_action::base_polar; action.value = 0; break;
+				case 0x23: action.action = signals_param_action::base_polar; action.value = 1; break;
+				case 0x24: action.action = signals_param_action::pulse_modul_polar; action.value = 0; break;
+				case 0x25: action.action = signals_param_action::pulse_modul_polar; action.value = 1; break;
+				case 0x26: action.action = signals_param_action::ampl_modul_polar; action.value = 0; break;
+				case 0x27: action.action = signals_param_action::ampl_modul_polar; action.value = 1; break;
+				case 0x7f:
 				  ipm2a_status = input_event::end_track;
 				  ipm2a_clearing = input_params_base::c_abort;
+				  
+				  break;
+				default: // NOP or frequency modulation
+				  if ( action.value & 0xe0 == 0 )
+					{
+					  action.action = signals_param_action::nop;
+					  action.value = long_value & 0x1f;
+					}else{
+					// random frequency modulation TODO. For now, it is treated as a nop
+					action.action = signals_param_action::nop;
+					action.value = 0;
+				  }
 				}
-			  else if ( ( action.value & 0x40 ) == 0x40 )
-				{
-				  // random frequency modulation TODO. For now, it is treated as a nop
-				  action.action = signals_param_action::nop;
-				}
-			  else
+			  break;
+			case 0x03:
+			  // Frequency modulation, not yet implemented, treated as nop
 				  action.action = signals_param_action::nop;
 			  break;
 			case 0x04:
