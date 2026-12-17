@@ -46,10 +46,10 @@ int main(int argc,char *argv[] )
 #elif _WIN32
   	cout << "This software should not run as root" << endl;
 	cout << "You have to ensure manually" << endl;
-	cout << "as I have not been planning time to implement a test on WIndows" << endl;
+	cout << "as I have not been planning time to implement a test on Windows" << endl;
 #else
   	cout << "This software should not run as root" << endl;
-	cout << "You have to ensure manually, as your plateform has not been detected" << endl;
+	cout << "You have to ensure manually, as your plate-form has not been detected" << endl;
 #endif
 
   int opt;
@@ -173,7 +173,7 @@ int main(int argc,char *argv[] )
 	}
   if ( has_output == false )
 	{
-	  cout << "Output commands channel, output audio or raw data filename should be provided" << endl;
+	  cout << "Output commands channel, output audio or raw data file-name should be provided" << endl;
 	  exit( EXIT_FAILURE );
 	}
 
@@ -219,16 +219,21 @@ int main(int argc,char *argv[] )
 	}
   cout << "Sample rate is: " << sample_rate_data.first*1000 << endl;
 
-  if ( output_mode.empty() && sample_rate_data.second)
+  if ( sample_rate_data.second )
 	{
-	  cout << "Low sample rate is used, the K option should be set to C (continuous)" <<endl;
-	  exit( EXIT_FAILURE );
-	}
-  auto is_continuous = [](string::value_type i){ return ( i == 'c' ) || ( i =='C' );};
-  if ( find_if_not( output_mode.begin(), output_mode.end(), is_continuous ) != output_mode.end() )
-	{
-	  cout << "Low sample rate is used, the K option should only C (continuous) values" <<endl;
-	  exit( EXIT_FAILURE );
+	  // we are in low frequencies, only the continuous should be used
+	  if ( output_mode.empty() )
+		{
+		  cout << "Low sample rate is used, the K option should be set to C (continuous)" <<endl;
+		  exit( EXIT_FAILURE );
+		}else{
+		auto is_not_full_continuous = [](string::value_type i){ return ( i != 'c' ) && ( i !='C' );};
+		if ( find_if( output_mode.begin(), output_mode.end(), is_not_full_continuous ) != output_mode.end() )
+		  {
+			cout << "Low sample rate is used, the K option should be a string of only C (continuous) values" <<endl;
+			exit( EXIT_FAILURE );
+		  }
+	  }
 	}
 
   cout << "Opening the input and output modules ";
@@ -247,7 +252,7 @@ int main(int argc,char *argv[] )
 	  this_thread::sleep_for(chrono::milliseconds( 500 ));
 	} while( signals.is_all_ready() == false );
 
-  // Today, there is oinly one "physical" ouput at a time
+  // Today, there is only one "physical" output at a time
   // Keep in mind there can have more in the future
   sfob->set_signals( &signals );
 
@@ -276,7 +281,7 @@ int main(int argc,char *argv[] )
 	  sfob->run();
 	  cout << "End" << endl;
 	}else
-	cerr << "An error occured while running the audio output" << endl;
+	cerr << "An error occurred while running the audio output" << endl;
   delete sfob;
   cout << endl << signals.get_clearing() << endl;
   
