@@ -7,7 +7,7 @@ sample_step::sample_step( frequency_handler&frequency):
 sample_step_sine :: sample_step_sine( frequency_handler&frequency ):
   sample_step( frequency )
 {}
-signed short sample_step_sine :: Run_Step(const unsigned short&amplitude)
+signed short sample_step_sine :: Run_Step(const unsigned short&amplitude,const bool&polarity)
 {
   // Only 20 iterations. Since 110dB of THD are not required, this is OK
   // C++03
@@ -31,6 +31,9 @@ signed short sample_step_sine :: Run_Step(const unsigned short&amplitude)
   // To avoid the rounding does not keep a regular spacing
   // between the consecutive angles, the value is multiplied by 1.0..01
   amplitude_r |= amplitude_r >> 16;
+
+  if ( polarity )
+	amplitude_r = -amplitude_r;
 
   frequency();
   unsigned long angle = frequency.GetAngle();
@@ -120,10 +123,13 @@ signed short sample_step_sine :: Run_Step(const unsigned short&amplitude)
 sample_step_triangle :: sample_step_triangle( frequency_handler&frequency ):
   sample_step( frequency )
 {}
-signed short sample_step_triangle :: Run_Step(const unsigned short&amplitude)
+signed short sample_step_triangle :: Run_Step(const unsigned short&amplitude,const bool&polarity)
 {
   // amplitude is a 16 bits unsigned
   signed long amplitude_r( amplitude );
+
+  if ( polarity )
+	amplitude_r= - amplitude_r;
 
   frequency();
   unsigned long angle = frequency.GetAngle();
@@ -159,7 +165,7 @@ signed short sample_step_triangle :: Run_Step(const unsigned short&amplitude)
 sample_step_continuous :: sample_step_continuous( frequency_handler&frequency ):
   sample_step( frequency )
 {}
-signed short sample_step_continuous :: Run_Step(const unsigned short&amplitude)
+signed short sample_step_continuous :: Run_Step(const unsigned short&amplitude,const bool&polarity)
 {
   // does not look like nice. But it is a light version of the triangle
   // then the debug is more easy
@@ -170,6 +176,9 @@ signed short sample_step_continuous :: Run_Step(const unsigned short&amplitude)
   signed long the_return;
 
   the_return = amplitude_r >> 1;
+
+  if ( polarity )
+	the_return = - the_return;
 
   return (signed short)the_return;
 }
@@ -185,7 +194,7 @@ sample_step_pulse :: sample_step_pulse( frequency_handler&frequency, const unsig
 	  this->length = 1;
 	}
 }
-signed short sample_step_pulse ::Run_Step(const unsigned short&amplitude)
+signed short sample_step_pulse ::Run_Step(const unsigned short&amplitude,const bool&polarity)
 {
   signed long the_return;
   frequency();
@@ -198,6 +207,9 @@ signed short sample_step_pulse ::Run_Step(const unsigned short&amplitude)
   // With a few additional calculation, the EMC problems are reduced
   // The goal is not to implement a full filter but to make simple
   // arithmetics to avoid sharp corners
+  if ( polarity )
+	amplitude_r = -amplitude_r;
+
   switch( state )
 	{
 	case 0:
@@ -287,7 +299,7 @@ signed short sample_step_pulse ::Run_Step(const unsigned short&amplitude)
 sample_step_txt :: sample_step_txt( frequency_handler&frequency ):
   sample_step( frequency ), out_str( cout )
 {}
-signed short sample_step_txt ::Run_Step(const unsigned short&amplitude)
+signed short sample_step_txt ::Run_Step(const unsigned short&amplitude,const bool&polarity)
 {
   signed long the_return;
   const signed long amplitude_r( amplitude );
@@ -296,7 +308,12 @@ signed short sample_step_txt ::Run_Step(const unsigned short&amplitude)
   // The counter just make a roll out
   if ( frequency.GetStartCycle() )
 	{
-	  out_str << "Pulse, amplitude_r: " << hex << "  ";
+	  out_str << "Pulse, amplitude_r: ";
+	  if ( polarity )
+		out_str << '-';
+	  else
+		out_str << '+';
+	  out_str << hex << "  ";
 	  return amplitude_r / 2;
 	}
   else

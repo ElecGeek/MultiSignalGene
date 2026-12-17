@@ -26,16 +26,16 @@ modulation_handler::modulation_handler( const unsigned short& sample_rate_id,
  * @param void No parameter as it runs one sample according with the configuration
  * @return The final output value\n
  */
-unsigned short modulation_handler::operator()(const unsigned long&val)
+unsigned short modulation_handler::operator()(const unsigned short&val)
 {
-  unsigned long modulation_amplitude = val * amplitude();
+  unsigned long modulation_amplitude = (long)val * (long)amplitude();
   // return to short
   modulation_amplitude /= 65536;
   if ( modulation_amplitude >= 65536 )
 	cerr << "Problems 1bis in signal_channel::operator() MA:" << dec << modulation_amplitude << " PO:" << val << endl;
 
   // Get the sin of the amplitude modulation and divide by 2 for a range of signed -1/2 to +1/2
-  signed short ampl_modul_run = step_sine.Run_Step( (unsigned short)modulation_amplitude );
+  signed short ampl_modul_run = step_sine.Run_Step( (unsigned short)modulation_amplitude , amplitude.get_polarity() );
   if ( ampl_modul_run == -32768 )
 	cerr << "Problems 5 in signal_channel::operator()" << endl;
   signed long ampl_modul_run_0_1;

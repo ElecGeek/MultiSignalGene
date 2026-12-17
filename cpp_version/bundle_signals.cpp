@@ -63,13 +63,13 @@ signal_channel::~signal_channel()
 signed short signal_channel::operator()()
 {
   // Set the global amplitude the amplitude
-  unsigned long base_amplitude( amplitude() );
+  unsigned short base_amplitude( amplitude() );
   // Modulation 1
   unsigned short pulse_out = pulse_modul( base_amplitude );
   // Modulation 2
   unsigned short ampl_modul_output = ampl_modul(pulse_out);
   // Run the base waveform
-  return the_step->Run_Step(ampl_modul_output);
+  return the_step->Run_Step(ampl_modul_output,amplitude.get_polarity());
 }
 
 
@@ -89,7 +89,7 @@ void signal_channel::exec_next_event( const vector<signals_param_action>&spa )
 		  frequency.set_phase( (unsigned char)it.value );
 		  break;
  		case signals_param_action::base_polar:
-		  // nop for now
+		  amplitude.set_polarity( it.value == 1 );
 		  break;
 		case signals_param_action::main_ampl_val:
 		  amplitude.set_amplitude( (unsigned char)it.value);
@@ -113,7 +113,7 @@ void signal_channel::exec_next_event( const vector<signals_param_action>&spa )
 		  ampl_modul.modul_mode( (unsigned char)it.value );
 		  break;
  		case signals_param_action::ampl_modul_polar:
-		  // nop for now
+		  ampl_modul.amplitude.set_polarity( it.value == 1 );
 		  break;
 		case signals_param_action::pulse_freq:
 		  pulse_modul.frequency.set_frequency( (unsigned short)it.value );
@@ -137,7 +137,7 @@ void signal_channel::exec_next_event( const vector<signals_param_action>&spa )
 		  pulse_modul.modul_mode( (unsigned char)it.value );
 		  break;
  		case signals_param_action::pulse_modul_polar:
-		  // nop for now
+		  pulse_modul.amplitude.set_polarity( it.value == 1 );
 		  break;
 
 		}

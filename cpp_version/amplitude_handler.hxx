@@ -13,6 +13,9 @@
 
 class amplitude_handler
 {
+  // Polarity true negatice false positive
+  bool polarity;
+  //
   unsigned char volume;
   // slew-rate uses 16 bits value plus 2 bits padding on the right
   unsigned long slewrate;
@@ -35,10 +38,16 @@ class amplitude_handler
 	this->slewrate *= 4 * 48;
 	this->slewrate /= sample_rate_K;
   }
+  constexpr void set_polarity(const bool&polarity)
+  {
+	this->polarity = polarity;
+  }
   constexpr void set_amplitude(const unsigned char&amplitude )
   {
 	requested_ampl = amplitude;
   }
+  constexpr bool get_polarity()const{return polarity;}
+  //
   constexpr unsigned short operator()(void)
   {
 	if( ((unsigned char)(amplitude25>>17)) > requested_ampl )
@@ -58,7 +67,7 @@ class amplitude_handler
 		  amplitude25 = ((unsigned long)requested_ampl) << 17;
 	  }
 	//    cout << hex << ((unsigned short)volume) * ((unsigned short)(amplitude25>>17)) << "  ";
-	
+
 	return ((unsigned short)volume) * ((unsigned short)(amplitude25>>17));
   }
 

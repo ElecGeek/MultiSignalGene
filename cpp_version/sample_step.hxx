@@ -23,7 +23,7 @@ public:
   sample_step()=delete;
   explicit sample_step( frequency_handler&frequency );
   virtual ~sample_step(void)=default;
-  virtual signed short Run_Step(const unsigned short&amplitude)=0;
+  virtual signed short Run_Step(const unsigned short&amplitude,const bool&polarity)=0;
   void set_frequency( unsigned short &frequency );
   friend class signal_channel;
 };
@@ -42,7 +42,7 @@ public:
   sample_step_sine()=delete;
   explicit sample_step_sine( frequency_handler&frequency );
   ~sample_step_sine(void)=default;
-  signed short Run_Step(const unsigned short&amplitude);
+  signed short Run_Step(const unsigned short&amplitude,const bool&polarity);
 };
 /** \brief Regular pulse generator
  *
@@ -60,7 +60,7 @@ public:
   sample_step_pulse()=delete;
   sample_step_pulse( frequency_handler&frequency, const unsigned short& length );
   ~sample_step_pulse(void)=default;
-  signed short Run_Step(const unsigned short&amplitude);
+  signed short Run_Step(const unsigned short&amplitude,const bool&polarity);
 };
 /** \brief Regular triangle generator
  *
@@ -82,7 +82,7 @@ public:
   sample_step_triangle()=delete;
   sample_step_triangle( frequency_handler&frequency );
   ~sample_step_triangle(void)=default;
-  signed short Run_Step(const unsigned short&amplitude);
+  signed short Run_Step(const unsigned short&amplitude,const bool&polarity);
 };
 /** \brief Continuous generator
  *
@@ -95,7 +95,7 @@ public:
   sample_step_continuous()=delete;
   sample_step_continuous( frequency_handler&frequency );
   ~sample_step_continuous(void)=default;
-  signed short Run_Step(const unsigned short&amplitude);
+  signed short Run_Step(const unsigned short&amplitude,const bool&polarity);
 };
 /** \brief Debug text generator
  *
@@ -111,7 +111,7 @@ public:
   sample_step_txt()=delete;
   sample_step_txt( frequency_handler&frequency );
   ~sample_step_txt(void)=default;
-  signed short Run_Step(const unsigned short&amplitude);
+  signed short Run_Step(const unsigned short&amplitude,const bool&polarity);
 };
 
 #endif

@@ -33,7 +33,7 @@ public:
    *
    * Runs the modulation at each sample.
    */
-  unsigned short operator()(const unsigned long&val);
+  unsigned short operator()(const unsigned short&val);
   constexpr void modul_mode(const unsigned char&a)
   {
 	switch( a )
