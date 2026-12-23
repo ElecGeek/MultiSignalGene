@@ -5,6 +5,10 @@ There was 2 projects: a software version and an hardware version. The hardware v
 The main goal of this project is to change the parameters on the fly. That means, without any drops. If a frequency and an amplitude change, the sinusoid is faster/slower and higher/lower from the current point.
 All the parameters can be changed by commands, unless otherwise. In such case, the compile time or start-up is specified.
 
+The two main goals are:
+* The commands should be able to come from a network, for instance the software is called by xinet. The input commands stream is read character by character. A state machine computes or pass. By this way, in case of a network congestion, even in the middle of a line, the sound does not drop.
+* The input commands streams that are end of line mode sensitive support all of them (CR, LF or CR+LF) even in case of a change in the middle of the stream. The output commands streams send in the target software mode only.
+
 The legacy part remains until it is difficult to maintain. New features similar to legacy feature are written in the same style.
 
 It is a mixture of object oriented and C style complex states machines.
@@ -17,9 +21,6 @@ Each time, the legacy remains as it unless there are bugs to fix or a good reaso
 
 Software version
 ----------------
-
-New modules or improvements are written using the last version.
-The legacy part remains as it, as long as there is no issues nor requests.
 
 The "physical" output can be chosen, at start-up, among Jackaudio, a wave file or dummy.
 The general output volume is, today, always set to 100% but the software can be updated to control this value.  
