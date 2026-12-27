@@ -30,3 +30,16 @@ All tests automatically stop after all cases has been reached.
 Some progress information is sent via "report ... severity note" for long simulations.
 A report, containing summary data, is sent also via "report ... severity note".
 A chain strategy has been design for the generic tests in order to send all the summaries after the last simulation completed.
+
+Parameter I/O smoke test on macOS
+---------------------------------
+
+From the repository root, with the Xcode command line tools and Python 3 installed:
+
+    mkdir -p build/no-jack
+    make -C cpp_version CXX=clang++ WITH_JACKAUDIO=NO BUILDDIR=../build/no-jack/ EXECDIR=../build/no-jack/
+    python3 test_files/check_parameter_io.py build/no-jack/multisignalgene_DW_SINE
+
+Use a separate build directory for each JACK configuration. The test reads
+mnemonic commands and checks text and mnemonic output in a temporary directory.
+It needs no sound hardware, JACK server or audio file.
